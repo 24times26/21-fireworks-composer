@@ -6,10 +6,10 @@
 
 ## MVP / PoC
 
-- [ ] 30-s-Timeline
-- [ ] Tippen auf den Himmel setzt eine Rakete zum aktuellen Zeitpunkt (Typ: Kugel, Palme, Ring; Farbe)
-- [ ] Abspielen mit Partikeln und Knall (WebAudio)
-- [ ] Show als Link teilen (Daten in der URL)
+- [x] 30-s-Timeline
+- [x] Tippen auf den Himmel setzt eine Rakete zum aktuellen Zeitpunkt (Typ: Kugel, Palme, Ring; Farbe)
+- [x] Abspielen mit Partikeln und Knall (WebAudio)
+- [x] Show als Link teilen (Daten in der URL)
 
 **Fertig, wenn** Ich baue eine 30-s-Show und schicke sie per Link.
 
@@ -34,8 +34,8 @@ Den Inhalt von [`PROMPT.md`](PROMPT.md) in Claude, ChatGPT oder ein anderes Mode
 
 ## Log
 
-- Modell(e):
-- Aktive Prompting-Zeit:
-- Von Hand korrigiert:
-- Bester Prompt:
+- Modell(e): Vibe Code (mistral-large-4-0), umgesetzt auf Basis von PROMPT.md
+- Aktive Prompting-Zeit: 1 Session
+- Von Hand korrigiert: nein
+- Bester Prompt: PROMPT.md unverändert
 - Link: https://24times26.github.io/21-fireworks-composer/
