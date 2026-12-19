@@ -15,10 +15,10 @@
 
 ## Optionale Ziel-Funktionen
 
-- [ ] Eigene Musik dazu
-- [ ] Skyline (z.B. Seebecken)
+- [x] Eigene Musik dazu (Stille Nacht, gemeinfrei, Musik-Box-Klang)
+- [x] Skyline-Hintergründe: Zürich (Grossmünster, Prime Tower, Limmat), Alpenpanorama mit Schneekappen, Winterdorf mit Kirche
 - [ ] Video-Export
-- [ ] Zufalls-Show
+- [x] Zufalls-Show (Auto-Generator, beat-synchron zur Musik, Finale + Gruss)
 
 ## Rahmen
 
@@ -39,3 +39,13 @@ Den Inhalt von [`PROMPT.md`](PROMPT.md) in Claude, ChatGPT oder ein anderes Mode
 - Von Hand korrigiert: nein
 - Bester Prompt: PROMPT.md unverändert
 - Link: https://24times26.github.io/21-fireworks-composer/
+
+## V2 – Review-Umsetzung (6/10 → Art-App)
+
+- **Dichterer Himmel:** 130 funkelnde Sterne, Mond mit Glow, ziehende Wolken, Farbverlauf bis zum Horizont
+- **Realistische Effekte:** Raketenflug mit Leuchtspur, Bursts als Kugel/Palme/Ring, **Rauchwolken** (wachsend, langsam steigend), **nachglühende Glut-Funken** (funkelnd, Farbe kühlt von Gold zu Rot ab), additives 'lighter'-Compositing für Glow
+- **3 Hintergründe** (🌃 Zürich / 🏔️ Alpen / 🎄 Winterdorf), wählbar, in localStorage + URL (`&bg=`), als Silhouetten mit Lichtern und Schneekappen
+- **Wasserspiegelung:** Szene + Feuerwerk + Mond werden gespiegelt ins Wasser gezeichnet (8 Waber-Streifen, Alpha-Verlauf, Glanzstreifen)
+- **Musik + synchrone Choreografie:** 🔇/🔊 Stille Nacht (gemeinfrei) als Musikbox mit Bass; ✨ Zufalls-Show generiert Raketen auf dem Beat-Raster (leiser Anfang, dichtes Finale 24–29,5 s, Gruss am Schluss)
+- **Weihnachtsgruss im Himmel:** 💌-Rakete (Typ 3) malt den Text (Default «FROHE WEIHNACHTEN», eigenes Feld) als glühende Buchstaben aus sampled Text-Punkten
+- **Share-Format kompatibel:** `#d=t,x,y,type,color[,text];…` — alte Links laden weiter (Typ 3 wird dort ignoriert)
