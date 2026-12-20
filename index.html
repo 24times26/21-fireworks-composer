@@ -2,7 +2,7 @@
 <html lang="de-CH">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fireworks Composer · Tür 21 · 24times26</title>
 <style>
   :root { --ink:#0b1020; --panel:rgba(10,16,34,.92); --line:rgba(148,163,184,.35); --acc:#fbbf24; --fg:#e8edf7; --mut:#9aa7c2; }
@@ -37,13 +37,37 @@
   #shareLink { width:100%; font:inherit; font-size:12px; padding:6px 8px; border-radius:8px; border:1px solid var(--line); background:rgba(5,9,20,.7); color:var(--fg); }
   .grp { display:flex; gap:5px; align-items:center; }
   .sep { width:1px; align-self:stretch; background:var(--line); }
+  [hidden]{display:none!important}
+  #sky{min-height:140px;background:#04060f}
+  #stageTitle{position:absolute;top:15px;left:16px;pointer-events:none;display:grid;gap:2px;text-shadow:0 2px 8px #000}
+  #stageTitle small{text-transform:uppercase;letter-spacing:.17em;font-size:10px;color:#fbdc90;font-weight:800}
+  #stageTitle strong{font-family:Georgia,serif;font-size:clamp(18px,5vw,30px);font-weight:400}
+  #hint{white-space:normal;line-height:1.35;top:auto;bottom:10px;font-size:12px;text-align:center;width:min(92%,460px);pointer-events:none}
+  #showBar{top:15px;left:auto;right:12px;transform:none;background:#182139e8}
+  #bar{max-height:58dvh;overflow:auto;overscroll-behavior:contain;background:linear-gradient(155deg,#18243b,#0b1124);gap:7px}
+  #tlWrap{flex:none;background:#0a1124;border-radius:12px;margin:0 5px;isolation:isolate}
+  #tl{opacity:.8;accent-color:var(--acc);cursor:pointer}
+  #playhead{pointer-events:none}
+  #controls{gap:7px}
+  button{min-height:40px;touch-action:manipulation}
+  .bg,.opt{font-size:13px;padding:7px 10px}
+  .sw{min-height:28px;width:28px;height:28px}
+  .grp{flex-wrap:wrap}
+  #swatches{flex-wrap:wrap}
+  #gruss{min-height:40px;flex:1;min-width:140px}
+  .sep{display:none}
+  .toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
+  .tool-label{color:#aabad5;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;min-width:54px}
+  .toolbar + .toolbar{border-top:1px solid #ffffff13;padding-top:7px}
+  #status:empty{display:none}
+  @media(max-width:480px){#bar{padding:8px 10px calc(8px + env(safe-area-inset-bottom));max-height:62dvh}button{padding:6px 9px;font-size:12px;min-height:36px}.bg,.opt{padding:5px 8px;font-size:12px}.tool-label{min-width:48px}#timeLabel{font-size:11px;min-width:63px}#stageTitle{top:10px;left:10px}.sw{min-height:25px;width:25px;height:25px}}
 </style>
 </head>
 <body>
 <div id="app">
   <div id="sky">
-    <canvas id="cv"></canvas>
-    <p id="hint">Wähle Zeit, Typ &amp; Farbe – tippe in den Himmel für eine Rakete. ✨ generiert eine Show, 💌 setzt deinen Gruss.</p>
+    <canvas id="cv" aria-label="Feuerwerk über einer Winterlandschaft"></canvas><div id="stageTitle"><small>24times26 · Tür 21</small><strong id="sceneTitle">Zürich bei Nacht</strong></div>
+    <p id="hint">Tippe in den Himmel, um eine Rakete zu platzieren. Oder starte direkt eine fertige Show.</p>
     <button id="showBar" class="ghost" hidden>Editor einblenden</button>
   </div>
   <div id="bar">
@@ -52,30 +76,31 @@
       <div id="tlRockets"></div>
       <div id="playhead"></div>
     </div>
-    <div id="controls">
+    <div id="controls" class="toolbar">
       <span id="timeLabel">0.0 / 30 s</span>
       <button id="playBtn">▶ Abspielen</button>
       <button id="shareBtn">🔗 Link teilen</button>
       <button id="undoBtn">↩︎ Rückgängig</button>
       <button id="clearBtn">Leeren</button>
-      <span class="sep"></span>
-      <span class="grp" role="group" aria-label="Hintergrund">
-        <button class="bg sel" data-bg="0" title="Zürich">🌃</button>
-        <button class="bg" data-bg="1" title="Alpenpanorama">🏔️</button>
-        <button class="bg" data-bg="2" title="Winterdorf">🎄</button>
+      <button id="genBtn" title="Zufalls-Show generieren">✨ Neue Show</button>
+      <button id="musicBtn" aria-pressed="false" title="Musik an/aus">♫ Musik aus</button>
+      <button id="hideBar">⛶ Vollbild</button>
+    </div><div class="toolbar">
+      <span class="tool-label">Szene</span><span class="grp" role="group" aria-label="Hintergrund">
+        <button class="bg sel" data-bg="0" title="Zürich">🌃 Zürich</button>
+        <button class="bg" data-bg="1" title="Alpenpanorama">🏔️ Alpen</button>
+        <button class="bg" data-bg="2" title="Winterdorf">🎄 Dorf</button>
       </span>
-      <button id="musicBtn" aria-pressed="false" title="Musik an/aus">🔇 Musik</button>
-      <button id="genBtn" title="Zufalls-Show generieren">✨ Zufalls-Show</button>
-      <span class="sep"></span>
+    </div><div class="toolbar"><span class="tool-label">Effekt</span>
       <span class="grp" aria-label="Typ">
-        <button class="opt sel" data-t="0" title="Kugel">💥</button>
-        <button class="opt" data-t="1" title="Palme">🌴</button>
-        <button class="opt" data-t="2" title="Ring">⭕</button>
-        <button class="opt" data-t="3" title="Text-Gruss">💌</button>
+        <button class="opt sel" data-t="0" title="Kugel">💥 Kugel</button>
+        <button class="opt" data-t="1" title="Palme">🌴 Palme</button>
+        <button class="opt" data-t="2" title="Ring">⭕ Ring</button>
+        <button class="opt" data-t="3" title="Text-Gruss">💌 Gruss</button>
       </span>
-      <span id="swatches"></span>
+    </div><div class="toolbar"><span class="tool-label">Farbe</span><span id="swatches"></span>
       <input id="gruss" maxlength="24" value="FROHE WEIHNACHTEN" aria-label="Weihnachtsgruss für den Himmel">
-      <button id="hideBar">Editor ausblenden</button>
+
     </div>
     <p id="status" role="status"></p>
     <input id="shareLink" aria-label="Link zur Show" readonly hidden>
@@ -95,130 +120,85 @@
   const LIMIT = 80, LEGACY_LIMIT = 512, reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const status = document.getElementById('status'), shareLink = document.getElementById('shareLink');
   const bar = document.getElementById('bar'), hint = document.getElementById('hint'), showBar = document.getElementById('showBar');
-  let bg = 0, editT = 0, playing = false, playStart = 0, raf = 0, audio = null, musicOn = false;
-  let sceneCv = null, stars = [], clouds = [], t0 = performance.now();
+  let bg = 0; try { bg = Math.max(0,Math.min(2,Number(localStorage.getItem('fwcBg'))||0)) } catch {}
+  let editT = 0, playing = false, playStart = 0, raf = 0, audio = null, musicOn = false;
+  let sceneCv = null, stars = [], clouds = [], greeting=null, t0 = performance.now();
 
   // ---------- Hintergrund-Szenen (Zürich / Alpen / Winterdorf) ----------
+  const sceneNames=['Zürich bei Nacht','Stille Alpen','Weihnachtsdorf'];
+  function poly(g, points, color, stroke) {
+    g.beginPath();points.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();
+    g.fillStyle=color;g.fill();if(stroke){g.strokeStyle=stroke;g.lineWidth=.7;g.stroke()}
+  }
   function paintScene() {
-    sceneCv = document.createElement('canvas');
-    sceneCv.width = Math.max(2, W * dpr); sceneCv.height = Math.max(2, HY * dpr);
-    const g = sceneCv.getContext('2d');
-    g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const w = W, h = HY;
-    // ferne Schicht
-    g.fillStyle = '#101a36';
-    g.beginPath(); g.moveTo(0, h);
-    for (let x = 0; x <= w; x += 40) g.lineTo(x, h * 0.82 - Math.sin(x * 0.011 + bg * 2) * h * 0.1 - (bg === 1 ? Math.abs(Math.sin(x * 0.006)) * h * 0.18 : 0));
-    g.lineTo(w, h); g.closePath(); g.fill();
-    // Hauptebene
-    g.fillStyle = '#0a1128';
-    g.strokeStyle = 'rgba(150,180,255,.28)'; g.lineWidth = 1.5;
-    g.beginPath(); g.moveTo(0, h);
-    if (bg === 1) paintAlpen(g, w, h);
-    else if (bg === 2) paintDorf(g, w, h);
-    else paintZuerich(g, w, h);
-    g.lineTo(w, h); g.closePath(); g.fill(); g.stroke();
-    // Fenster/Lichter
-    g.fillStyle = 'rgba(255,205,120,.85)';
-    for (const l of lights) if (l[1] < h) g.fillRect(l[0], l[1], 2.4, 3);
-  }
-  let lights = [];
-  function paintZuerich(g, w, h) {
-    lights = [];
-    const base = h * 0.98;
-    let x = -20;
-    const rng = mulberry(7);
-    while (x < w + 20) {
-      const bw = 30 + rng() * 55, bh = h * (0.12 + rng() * 0.22);
-      g.rect(x, base - bh, bw, bh);
-      for (let wy = base - bh + 6; wy < base - 6; wy += 9) for (let wx = x + 5; wx < x + bw - 4; wx += 8) if (rng() < 0.16) lights.push([wx, wy]);
-      x += bw + 4 + rng() * 14;
+    document.getElementById('sceneTitle').textContent=sceneNames[bg];
+    sceneCv=document.createElement('canvas');sceneCv.width=Math.max(2,W*dpr);sceneCv.height=Math.max(2,HY*dpr);
+    const g=sceneCv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);
+    const w=W,h=HY, rng=mulberry(42+bg);const base=h*.98;
+    for(let layer=0;layer<3;layer++){
+      const points=[[0,h]];for(let x=0;x<=w+20;x+=20)points.push([x,h*(.7+layer*.09)-Math.sin(x/w*9+layer*2)*h*(.06+layer*.02)-rng()*h*.03]);points.push([w,h]);poly(g,points,['#253659','#182845','#111e35'][layer]);
     }
-    // Grossmünster: zwei Türme mit Spitzen
-    const gx = w * 0.62;
-    for (const dx of [-16, 10]) {
-      g.rect(gx + dx, base - h * 0.62, 13, h * 0.62);
-      g.beginPath(); g.moveTo(gx + dx - 2, base - h * 0.62); g.lineTo(gx + dx + 6.5, base - h * 0.74); g.lineTo(gx + dx + 15, base - h * 0.62); g.closePath(); g.fill();
-      g.stroke();
+    const windowLight=(x,y,bw,bh)=>{g.fillStyle=rng()<.65?'#ffd38b':'#a5c6db';g.fillRect(x,y,bw,bh)};
+    function house(x,y,bw,bh,snow=false){
+      const wall=g.createLinearGradient(x,0,x+bw,0);wall.addColorStop(0,'#202b43');wall.addColorStop(1,'#0b1428');
+      g.fillStyle=wall;g.fillRect(x,y,bw,bh);
+      const roof=[[x-3,y],[x+bw*.5,y-bw*.32],[x+bw+3,y]];
+      poly(g,roof,'#101a2c');if(snow)poly(g,[[x-3,y],[x+bw*.5,y-bw*.32],[x+bw+3,y],[x+bw*.82,y-3],[x+bw*.5,y-bw*.25],[x+bw*.16,y-3]],'#c7d6e5');
+      for(let yy=y+7;yy<y+bh-5;yy+=11)for(let xx=x+6;xx<x+bw-4;xx+=10)if(rng()<.53)windowLight(xx,yy,3,5);
     }
-    // Prime Tower
-    g.rect(w * 0.3, base - h * 0.78, 22, h * 0.78);
-    // Limmat-Brücke als Bogen
-    g.strokeStyle = 'rgba(150,180,255,.28)'; g.lineWidth = 3;
-    g.beginPath(); g.arc(w * 0.45, base + 10, w * 0.16, Math.PI, 2 * Math.PI); g.stroke();
-    g.lineWidth = 1.5;
-  }
-  function paintAlpen(g, w, h) {
-    lights = [];
-    const rng = mulberry(21);
-    const peaks = [[0.08, 0.42], [0.3, 0.16], [0.52, 0.34], [0.74, 0.1], [0.93, 0.3]];
-    for (const [px, ph] of peaks) {
-      const x = w * px, y = h - h * ph * 1.15;
-      g.moveTo(x - w * 0.16, h); g.lineTo(x, y); g.lineTo(x + w * 0.16, h);
-      // Schneekappe
-      g.fillStyle = '#dfe9ff';
-      g.beginPath(); g.moveTo(x - w * 0.05, y + (h - y) * 0.3); g.lineTo(x, y); g.lineTo(x + w * 0.05, y + (h - y) * 0.3);
-      g.lineTo(x + w * 0.02, y + (h - y) * 0.22); g.lineTo(x, y + (h - y) * 0.34); g.lineTo(x - w * 0.02, y + (h - y) * 0.22);
-      g.closePath(); g.fill();
-      g.fillStyle = '#0a1128';
+    function tree(x,bottom,height){
+      for(let i=0;i<3;i++){const yy=bottom-height*(1-i*.24),ww=height*(.14+i*.055);poly(g,[[x,yy],[x-ww,yy+height*.45],[x+ww,yy+height*.45]],'#101f31');poly(g,[[x,yy],[x-ww*.6,yy+height*.27],[x+ww*.25,yy+height*.2]],'#647e91')}
     }
-    // Hütte mit Licht
-    g.fillStyle = '#0a1128';
-    g.rect(w * 0.47, h * 0.86, 26, h * 0.14);
-    g.beginPath(); g.moveTo(w * 0.46, h * 0.86); g.lineTo(w * 0.47 + 13, h * 0.79); g.lineTo(w * 0.48 + 13, h * 0.86); g.fill();
-    lights.push([w * 0.47 + 11, h * 0.9]);
-  }
-  function paintDorf(g, w, h) {
-    lights = [];
-    const rng = mulberry(99);
-    const base = h * 0.99;
-    // Tannen
-    for (let x = 8; x < w; x += 26 + rng() * 22) {
-      const th = h * (0.16 + rng() * 0.14);
-      g.moveTo(x, base - th); g.lineTo(x - 8, base); g.lineTo(x + 8, base); g.closePath(); g.fill();
-      g.fillStyle = 'rgba(230,240,255,.8)';
-      g.beginPath(); g.moveTo(x, base - th); g.lineTo(x - 4, base - th * 0.7); g.lineTo(x + 4, base - th * 0.7); g.closePath(); g.fill();
-      g.fillStyle = '#0a1128';
+    if(bg===0){
+      for(let x=-8;x<w;){let bw=20+rng()*37,bh=h*(.13+rng()*.14);house(x,base-bh,bw,bh);x+=bw+3}
+      // Silhouette von Grossmünster, Fraumünster und Prime Tower; stilisiert.
+      const tower=(x,y,bw,spire)=>{g.fillStyle='#101a2d';g.fillRect(x,y,bw,base-y);poly(g,[[x-2,y],[x+bw/2,y-spire],[x+bw+2,y]],'#21334d');windowLight(x+bw/2-2,y+9,4,9)};
+      tower(w*.59,base-h*.37,12,h*.075);tower(w*.64,base-h*.37,12,h*.075);tower(w*.28,base-h*.34,10,h*.14);
+      g.fillStyle='#182a42';g.fillRect(w*.10,base-h*.40,17,h*.4);for(let yy=base-h*.38;yy<base-4;yy+=9)windowLight(w*.10+4,yy,3,3);
+      g.strokeStyle='#39495d';g.lineWidth=5;g.beginPath();g.moveTo(0,base);g.lineTo(w,base);g.stroke();
+      for(let x=9;x<w;x+=29){g.fillStyle='#f3c786';g.fillRect(x,base-3,2,2)}
+    }else if(bg===1){
+      const peaks=[[0,.64],[.12,.40],[.23,.58],[.39,.25],[.50,.48],[.65,.32],[.80,.55],[.94,.36],[1,.64]];
+      const points=[[0,h],...peaks.map(([x,y])=>[w*x,h*y]),[w,h]];poly(g,points,'#283b58');
+      for(let i=1;i<peaks.length-1;i++){const [x,y]=peaks[i];if(y>peaks[i-1][1]||y>peaks[i+1][1])continue;const l=peaks[i-1],r=peaks[i+1];poly(g,[[w*x,h*y],[w*(x+(l[0]-x)*.39),h*(y+(l[1]-y)*.39)],[w*(x-.012),h*(y+.11)],[w*(x+.018),h*(y+.07)],[w*(x+(r[0]-x)*.42),h*(y+(r[1]-y)*.42)]],'#aabed2');}
+      poly(g,[[0,h],[0,h*.84],[w*.23,h*.76],[w*.50,h*.86],[w*.73,h*.77],[w,h*.86],[w,h]],'#627b94');
+      for(let x=5;x<w;x+=12+rng()*22)tree(x,base,h*(.09+rng()*.13));house(w*.47,base-h*.12,32,h*.12,true);
+    }else{
+      poly(g,[[0,h],[0,h*.87],[w*.25,h*.80],[w*.56,h*.9],[w,h*.81],[w,h]],'#8799b0');
+      for(let x=10;x<w;x+=15+rng()*28)tree(x,base,h*(.11+rng()*.17));
+      for(let x=8;x<w-20;){let bw=28+rng()*25,bh=h*(.12+rng()*.11);house(x,base-bh,bw,bh,true);x+=bw+11}
+      const x=w*.73,y=base-h*.42;g.fillStyle='#233247';g.fillRect(x,y,15,base-y);poly(g,[[x-3,y],[x+7.5,y-h*.12],[x+18,y]],'#b8c9db');windowLight(x+5,y+10,5,8);
+      const tx=w*.46,th=h*.24;tree(tx,base,th);for(let i=0;i<18;i++){const k=rng();g.fillStyle=['#ffd48b','#ef7477','#abdfd2'][i%3];g.beginPath();g.arc(tx+(rng()-.5)*th*.29*k,base-th+th*k,1.7,0,6.3);g.fill()}
+      g.fillStyle='#ffdc88';g.beginPath();g.arc(tx,base-th,3,0,6.3);g.fill();
     }
-    // Häuser
-    let x = w * 0.05;
-    while (x < w * 0.95) {
-      const bw = 34 + rng() * 30, bh = h * (0.1 + rng() * 0.12);
-      g.rect(x, base - bh, bw, bh);
-      g.beginPath(); g.moveTo(x - 3, base - bh); g.lineTo(x + bw / 2, base - bh - 12 - rng() * 8); g.lineTo(x + bw + 3, base - bh); g.closePath(); g.fill();
-      for (let wy = base - bh + 5; wy < base - 5; wy += 8) for (let wx = x + 5; wx < x + bw - 5; wx += 8) if (rng() < 0.3) lights.push([wx, wy]);
-      // Kaminrauch
-      if (rng() < 0.5) lights.push([x + bw - 6, base - bh - 14]);
-      x += bw + 10 + rng() * 18;
-    }
-    // Kirche mit Turm
-    const cx = w * 0.72;
-    g.rect(cx, base - h * 0.52, 16, h * 0.52);
-    g.beginPath(); g.moveTo(cx - 3, base - h * 0.52); g.lineTo(cx + 8, base - h * 0.66); g.lineTo(cx + 19, base - h * 0.52); g.closePath(); g.fill();
-    lights.push([cx + 7, base - h * 0.3]);
-    lights.push([cx + 7, base - h * 0.4]);
+    g.fillStyle='#12223b';g.fillRect(0,base,w,h-base);
   }
   function mulberry(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
   // ---------- Setup ----------
   function resize() {
+    const oldW=W,oldH=H,oldHY=HY;
     dpr = Math.min(2, window.devicePixelRatio || 1);
     const r = sky.getBoundingClientRect();
+    if(r.width<2||r.height<2)return;
     W = r.width; H = r.height; HY = Math.round(H * 0.8);
     cv.width = W * dpr; cv.height = H * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    stars = Array.from({ length: 130 }, (_, i) => ({ x: (i * 71.3 + 13) % W, y: (i * 37.7 + 7) % (HY * 0.75), r: 0.6 + (i % 3) * 0.5, tw: i * 0.7 }));
+    const starRng=mulberry(734);stars=Array.from({length:Math.min(220,Math.round(W*HY/1800))},()=>({x:starRng()*W,y:starRng()*HY*.78,r:.4+starRng()*1.1,tw:starRng()*6.3}));
     clouds = Array.from({ length: 4 }, (_, i) => ({ x: (i * 263 + 40) % W, y: 30 + (i * 53) % (HY * 0.3), s: 0.7 + (i % 3) * 0.35, v: 3 + i }));
+    if(greeting&&oldW&&oldHY){greeting.x*=W/oldW;greeting.y*=HY/oldHY;}
+    if(oldW&&oldHY&&playing){for(const f of flying){f.x*=W/oldW;f.y*=HY/oldHY;f.vy*=HY/oldHY}for(const p of particles){p.x*=W/oldW;p.y*=HY/oldHY;p.vx*=W/oldW;p.vy*=HY/oldHY}}
     paintScene();
   }
   window.addEventListener('resize', resize);
+  if(window.ResizeObserver)new ResizeObserver(()=>{const r=sky.getBoundingClientRect();if(r.width!==W||r.height!==H)resize()}).observe(sky);
 
   // ---------- URL laden/speichern (Format kompatibel: t,x,y,type,color[;...]) ----------
   function loadHash() {
     const m = location.hash.match(/[#&]d=([^&]+)/);
     const b = location.hash.match(/[#&]bg=(\d)/);
-    if (b) bg = Math.min(2, +b[1] || 0);
-    document.querySelectorAll('.bg').forEach(x => x.classList.toggle('sel', +x.dataset.bg === bg));
+    if (b) bg = Math.min(2, +b[1] || 0); else if(m) bg=0;
+    document.querySelectorAll('.bg').forEach(x => {x.classList.toggle('sel', +x.dataset.bg === bg);x.setAttribute('aria-pressed',String(+x.dataset.bg===bg))});
     if (!m) return;
     try {
       if (m[1].length > 16000) throw new Error('Link too large');
@@ -247,8 +227,8 @@
     b.classList.add('sel'); selType = +b.dataset.t;
   }));
   document.querySelectorAll('.bg').forEach(b => b.addEventListener('click', () => {
-    document.querySelectorAll('.bg').forEach(x => x.classList.remove('sel'));
-    b.classList.add('sel'); bg = +b.dataset.bg; localStorage.setItem('fwcBg', bg); paintScene();
+    document.querySelectorAll('.bg').forEach(x => {x.classList.remove('sel');x.setAttribute('aria-pressed',String(x===b))});
+    b.classList.add('sel'); bg = +b.dataset.bg; try { localStorage.setItem('fwcBg', bg); } catch {} paintScene(); saveHash();
   }));
   const swBox = document.getElementById('swatches');
   COLORS.forEach((c, i) => {
@@ -271,7 +251,7 @@
     undoBtn.disabled = playing || !undo.length;
     clearBtn.disabled = playing || !rockets.length;
     shareBtn.disabled = !rockets.length;
-    playBtn.disabled = !playing && !rockets.length;
+    playBtn.disabled = false; if(!playing)playBtn.textContent=rockets.length?'▶ Abspielen':'▶ Show starten'; genBtn.disabled=playing;
     hint.hidden = playing || rockets.length > 0 || bar.hidden;
   }
   function updateTime(time) {
@@ -293,7 +273,7 @@
     if (rockets.length >= LIMIT) { status.textContent = 'Die Show kann bis zu ' + LIMIT + ' Raketen enthalten.'; return; }
     const r = sky.getBoundingClientRect();
     if (!r.width || !r.height) return;
-    edit([...rockets, { t: editT, x: (e.clientX - r.left) / r.width, y: Math.max(.08, Math.min(.78, (e.clientY - r.top) / r.height)), type: selType, color: selColor, text: grussIn.value }]);
+    edit([...rockets, { t: editT, x: (e.clientX - r.left) / r.width, y: Math.max(.08, Math.min(.78, (e.clientY - r.top) / HY)), type: selType, color: selColor, text: grussIn.value }]);
   });
   tl.addEventListener('input', () => { if (!playing) { editT = Number(tl.value); updateTime(editT); } });
   undoBtn.onclick = () => { if (!undo.length || playing) return; rockets = undo.pop(); saveHash(); renderTl(); };
@@ -324,11 +304,11 @@
     for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.0);
     const s = a.createBufferSource(); s.buffer = buf;
     const f = a.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 700;
-    const g = a.createGain(); g.gain.value = 0.35 * (vol || 1);
+    const g = a.createGain(); g.gain.value = 0.17 * (vol || 1);
     s.connect(f).connect(g).connect(a.destination); s.start(t);
     const o = a.createOscillator(), og = a.createGain();
     o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.35);
-    og.gain.setValueAtTime(0.3, t); og.gain.exponentialRampToValueAtTime(0.001, t + 0.4);
+    og.gain.setValueAtTime(0.14, t); og.gain.exponentialRampToValueAtTime(0.001, t + 0.4);
     o.connect(og).connect(a.destination); o.start(t); o.stop(t + 0.45);
   }
   // Stille Nacht (gemeinfrei, 1818) – 6/8, C-Dur; [midi, dauer in 8teln]
@@ -346,14 +326,16 @@
     g.gain.setValueAtTime(0.0001, t);
     g.gain.exponentialRampToValueAtTime(vol, t + 0.02);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(g); o2.connect(g2); g2.connect(g); g.connect(a.destination);
+    o.connect(g); o2.connect(g2); g2.connect(g); g.connect(musicBus || a.destination);
     o.start(t); o.stop(t + dur + 0.05); o2.start(t); o2.stop(t + dur + 0.05);
   }
+  let musicBus=null;
   function startMusic() {
-    ensureAudio(); if (!audio || audio.state !== 'running') return;
+    stopMusic(); ensureAudio(); if (!audio) return; musicBus=audio.createGain();musicBus.gain.value=.65;musicBus.connect(audio.destination);
     musicNext = audio.currentTime + 0.1; musicStep = 0;
     musicTimer = setInterval(() => {
       if (!audio || audio.state !== 'running') return;
+      if(musicNext<audio.currentTime-.4)musicNext=audio.currentTime+.05;
       while (musicNext < audio.currentTime + 0.35) {
         const [m, d] = MELODY[musicStep % MELODY.length];
         note(m, musicNext, d * EIGHTH * 1.15, 0.16);
@@ -362,29 +344,29 @@
       }
     }, 90);
   }
-  function stopMusic() { clearInterval(musicTimer); musicTimer = null; }
+  function stopMusic() { clearInterval(musicTimer); musicTimer = null; if(musicBus){musicBus.disconnect();musicBus=null;} }
   musicBtn.onclick = () => {
     musicOn = !musicOn;
-    musicBtn.textContent = musicOn ? '🔊 Musik' : '🔇 Musik';
+    musicBtn.textContent = musicOn ? '♫ Musik an' : '♫ Musik aus';
     musicBtn.setAttribute('aria-pressed', String(musicOn));
-    if (musicOn) startMusic(); else stopMusic();
+    if (musicOn && playing) startMusic(); else stopMusic();
   };
 
   // ---------- Feuerwerk: Raketenflug, Bursts, Rauch, Glut ----------
   function launchRocket(r) {
     const x = r.x * W, targetY = r.y * HY;
-    flying.push({ r, x, y: H + 8, vy: -(H + 8 - targetY) / 1.05, t: 0 });
+    flying.push({ r, x, y: HY + 4, vy: -(HY + 4 - targetY) / 63, t: 0 });
   }
   function burst(r, x, y) {
     const c = COLORS[r.color % COLORS.length];
-    const n = reduced.matches ? 24 : 110;
+    const n = reduced.matches ? 32 : 140, scale=Math.max(.45,Math.min(1.5,Math.min(W,HY)/440));
     if (r.type === 3) return textBurst(r, x, y);
     for (let i = 0; i < n; i++) {
       let ang, sp, kind = 'spark', max;
       if (r.type === 2) { ang = i / n * Math.PI * 2; sp = 4.4; max = 1.5; }
       else if (r.type === 1) { ang = -Math.PI / 2 + (i / n - 0.5) * 2.5; sp = 2.2 + Math.random() * 2.6; max = 2.4 + Math.random(); kind = Math.random() < 0.4 ? 'ember' : 'spark'; }
       else { ang = Math.random() * Math.PI * 2; sp = 1.2 + Math.random() * 4.6; max = 1.6 + Math.random() * 1.1; if (Math.random() < 0.35) kind = 'ember'; }
-      particles.push({ x, y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, life: 0, max, c, kind, ph: Math.random() * 6.28, r: kind === 'ember' ? 1.6 : 2.2 });
+      particles.push({ x, y, vx: Math.cos(ang) * sp * scale, vy: Math.sin(ang) * sp * scale, life: 0, max, c, kind, ph: Math.random() * 6.28, r: kind === 'ember' ? 1.6 : 2.2 });
     }
     // Rauchwolke
     const sn = reduced.matches ? 3 : 8;
@@ -395,53 +377,53 @@
   }
   function textBurst(r, cx, cy) {
     const text = (r.text || grussIn.value || 'FROHE WEIHNACHTEN').toUpperCase().slice(0, 24);
+    greeting={text,x:W*.5,y:Math.max(HY*.22,Math.min(HY*.43,cy)),born:performance.now()};
+    cx=greeting.x;cy=greeting.y;
     const off = document.createElement('canvas'); off.width = 420; off.height = 110;
     const g = off.getContext('2d');
     g.font = '900 64px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.fillStyle = '#fff'; g.fillText(text, 210, 58);
+    g.fillStyle = '#fff'; g.fillText(text, 210, 58, 410);
     const img = g.getImageData(0, 0, 420, 110).data;
     const pts = [];
     for (let y = 0; y < 110; y += 3) for (let x = 0; x < 420; x += 3) if (img[(y * 420 + x) * 4 + 3] > 120) pts.push([x - 210, y - 55]);
     const scale = Math.min(1, (W * 0.72) / 420);
     const gold = COLORS[1];
-    const n = reduced.matches ? Math.min(pts.length, 120) : Math.min(pts.length, 900);
+    const n = Math.min(pts.length, reduced.matches?120:750); if(!n)return; cx=Math.max(W*.36,Math.min(W*.64,cx));
     for (let i = 0; i < n; i++) {
-      const p = pts[Math.floor(Math.random() * pts.length)];
-      particles.push({ x: cx + p[0] * scale, y: cy + p[1] * scale, vx: (Math.random() - .5) * 0.4, vy: (Math.random() - .5) * 0.4, life: 0, max: 3.2 + Math.random() * 1.6, c: gold, kind: 'ember', ph: Math.random() * 6.28, r: 2 });
+      const p = pts[Math.floor(i*pts.length/n)];
+      particles.push({ x: cx + p[0] * scale, y: cy + p[1] * scale, vx: (Math.random() - .5) * 0.4, vy: (Math.random() - .5) * 0.4, life: 0, max: 3.2 + Math.random() * 1.6, c: gold, kind: 'letter', ph: Math.random() * 6.28, r: 1.6 });
     }
     // Rauch
     for (let i = 0; i < 6; i++) particles.push({ x: cx + (Math.random() - .5) * 60, y: cy + (Math.random() - .5) * 30, vx: (Math.random() - .5) * .4, vy: -.3, life: 0, max: 3.5, c: '160,165,180', kind: 'smoke', ph: 0, r: 8 + Math.random() * 8 });
   }
 
   // ---------- Auto-Show (beat-synchron zur Musik) ----------
-  genBtn.onclick = () => {
+  function generateShow() {
     if (playing) return;
-    const beat = EIGHTH * 2; // Viertel
-    const out = [];
-    const rnd = Math.random;
-    for (let b = 4; b < 44; b += 1) {
-      const t = +(b * beat).toFixed(2);
-      const dens = t / 30;
-      if (rnd() < 0.3 + dens * 0.55) out.push({ t, x: +(0.1 + rnd() * 0.8).toFixed(3), y: +(0.1 + rnd() * 0.42).toFixed(3), type: [0, 1, 2][Math.floor(rnd() * 3)], color: Math.floor(rnd() * COLORS.length), text: '' });
-      if (t > 14 && rnd() < 0.35) out.push({ t: +(t + beat / 2).toFixed(2), x: +(0.1 + rnd() * 0.8).toFixed(3), y: +(0.1 + rnd() * 0.4).toFixed(3), type: [0, 1, 2][Math.floor(rnd() * 3)], color: Math.floor(rnd() * COLORS.length), text: '' });
+    const out=[], rng=Math.random, beat=EIGHTH*3;
+    const add=(t,x,y,type,color)=>out.push({t:Math.max(0,+(t-1.05).toFixed(2)),x,y,type,color,text:''});
+    const palette=Array.from({length:3},()=>Math.floor(rng()*COLORS.length));
+    for(let i=2;i<44;i++){
+      const t=i*beat;
+      if(i<10&&i%2)continue;
+      if(t>24)break;
+      const side=i%2?.30:.70;
+      add(t,side+(rng()-.5)*.14,.12+rng()*.30,i%3,palette[i%3]);
+      if(i>14&&i%3===0)add(t,1-side,.14+rng()*.15,2,palette[(i+1)%3]);
     }
-    // Finale: dichter Schwarm 24–29.5 s
-    for (let b = 24 / beat; b < 29.5 / beat; b += 0.5) {
-      out.push({ t: +(b * beat).toFixed(2), x: +(0.08 + rnd() * 0.84).toFixed(3), y: +(0.08 + rnd() * 0.5).toFixed(3), type: [0, 1, 2][Math.floor(rnd() * 3)], color: Math.floor(rnd() * COLORS.length), text: '' });
-    }
-    // Gruss am Schluss
-    if (grussIn.value.trim()) out.push({ t: 26.5, x: 0.5, y: 0.32, type: 3, color: 1, text: grussIn.value.trim() });
-    out.sort((a, b) => a.t - b.t);
-    edit(out.slice(0, LIMIT));
-    status.textContent = '✨ Show generiert (' + Math.min(out.length, LIMIT) + ' Raketen, Finale + Gruss). Abspielen!';
-  };
+    for(let i=0;i<7;i++){const t=24+i*beat/2;add(t,.15+i*.115,.13+(i%2)*.20,i%3, i%2?1:6)}
+    if(grussIn.value.trim())out.push({t:27.4,x:.5,y:.32,type:3,color:1,text:grussIn.value.trim()});
+    edit(out.slice(0,LIMIT));status.textContent='Show bereit · '+out.length+' Raketen mit Finale';
+  }
+  genBtn.onclick=generateShow;
 
   // ---------- Play ----------
   function play() {
-    if (playing || !rockets.length) return;
+    if (playing) return; if(!rockets.length)generateShow();
+    cancelAnimationFrame(raf);
     status.textContent = '';
     ensureAudio();
-    if (musicOn && audio && audio.state === 'running') { musicNext = audio.currentTime + 0.05; musicStep = 0; }
+    if (musicOn) startMusic();
     playing = true; playStart = performance.now();
     let previous = playStart, fired = 0;
     playBtn.textContent = '■ Stopp'; tl.disabled = true;
@@ -466,23 +448,24 @@
         p.life += dt;
         if (p.kind === 'smoke') { p.x += p.vx * dt * 60; p.y += p.vy * dt * 60; p.r += dt * 7; }
         else {
-          p.vy += (p.kind === 'ember' ? 1.1 : 2.0) * dt * 60 * 0.5;
+          p.vy += (p.kind === 'letter' ? .002 : p.kind === 'ember' ? .045 : .028) * dt * 60;
           p.vx *= Math.pow(.988, dt * 60); p.vy *= Math.pow(.995, dt * 60);
-          p.x += p.vx * dt * 60; p.y += p.vy * dt * 60;
+          p.oldX=p.x;p.oldY=p.y;p.x += p.vx * dt * 60; p.y += p.vy * dt * 60;
         }
       }
       if (particles.length > 1400) particles.splice(0, particles.length - 1400);
       draw(now);
-      if (t >= 30 && !particles.length && !flying.length) stop();
+      if(t>=30&&musicTimer)stopMusic();
+      if (t >= 30 && !particles.length && !flying.length && !greeting) stop();
       else raf = requestAnimationFrame(loop);
     }
     raf = requestAnimationFrame(loop);
   }
   function stop() {
-    playing = false; cancelAnimationFrame(raf);
-    particles = []; flying = []; tl.disabled = false;
+    playing = false; cancelAnimationFrame(raf); stopMusic();
+    particles = []; flying = []; greeting=null; tl.disabled = false;
     playBtn.textContent = '▶ Abspielen';
-    renderTl(); draw(performance.now());
+    renderTl(); draw(performance.now()); raf=requestAnimationFrame(idle);
   }
   playBtn.addEventListener('click', () => playing ? stop() : play());
   document.addEventListener('visibilitychange', () => { if (document.hidden && playing) stop(); });
@@ -497,7 +480,7 @@
     ctx.fillStyle = night; ctx.fillRect(0, 0, W, H);
     // Sterne (funkeln)
     for (const s of stars) {
-      ctx.globalAlpha = 0.35 + 0.65 * Math.abs(Math.sin(t * 0.9 + s.tw));
+      ctx.globalAlpha = reduced.matches?.7:0.35 + 0.65 * Math.abs(Math.sin(t * 0.9 + s.tw));
       ctx.fillStyle = '#dfe8ff';
       ctx.fillRect(s.x, s.y, s.r, s.r);
     }
@@ -512,7 +495,7 @@
     ctx.fillStyle = 'rgba(20,30,60,.55)';
     for (const c of clouds) {
       const cx = ((c.x + t * c.v) % (W + 160)) - 80;
-      ctx.beginPath();
+      const cloudGlow=ctx.createRadialGradient(cx,c.y,1,cx,c.y,58*c.s);cloudGlow.addColorStop(0,'rgba(49,62,99,.24)');cloudGlow.addColorStop(1,'rgba(17,26,54,0)');ctx.fillStyle=cloudGlow;ctx.beginPath();
       ctx.ellipse(cx, c.y, 46 * c.s, 10 * c.s, 0, 0, 6.29);
       ctx.ellipse(cx + 26 * c.s, c.y - 6 * c.s, 30 * c.s, 9 * c.s, 0, 0, 6.29);
       ctx.fill();
@@ -538,8 +521,7 @@
     ctx.globalCompositeOperation = 'source-over';
     for (const p of particles) if (p.kind === 'smoke') {
       ctx.globalAlpha = Math.max(0, 0.16 * (1 - p.life / p.max));
-      ctx.fillStyle = 'rgb(' + p.c + ')';
-      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.29); ctx.fill();
+      const smokeGlow=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r);smokeGlow.addColorStop(0,'rgba('+p.c+',.8)');smokeGlow.addColorStop(1,'rgba('+p.c+',0)');ctx.fillStyle=smokeGlow;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,6.29);ctx.fill();
     }
     ctx.globalCompositeOperation = 'lighter';
     for (const p of particles) {
@@ -550,7 +532,11 @@
       ctx.globalAlpha = a;
       if (p.kind === 'ember') ctx.fillStyle = k > 0.5 ? '#ffe9a8' : (k > 0.25 ? '#ffb84d' : '#e2543e'); // abkühlen: gold → rot
       else ctx.fillStyle = p.c;
+      if(p.oldX!=null&&p.kind!=='letter'&&p.kind!=='trail'){
+        ctx.strokeStyle=p.c;ctx.lineWidth=Math.max(.5,p.r*.6);ctx.globalAlpha=a*.55;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-(p.x-p.oldX)*3,p.y-(p.y-p.oldY)*3);ctx.stroke();ctx.globalAlpha=a;
+      }
       ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (p.kind === 'ember' ? 1 : Math.max(.6, k + .4)), 0, 6.29); ctx.fill();
+      if(k>.4&&p.kind!=='letter'&&p.kind!=='trail'){ctx.globalAlpha=a*.65;ctx.fillStyle='#fff6d9';ctx.beginPath();ctx.arc(p.x,p.y,Math.max(.5,p.r*.38),0,6.29);ctx.fill()}
     }
     ctx.globalCompositeOperation = 'source-over';
     ctx.globalAlpha = 1;
@@ -574,12 +560,17 @@
       const k = 1 - p.life / p.max;
       ctx.globalAlpha = 0.34 * Math.max(0, k);
       ctx.fillStyle = p.kind === 'ember' ? '#ffcf7a' : p.c;
-      ctx.beginPath(); ctx.arc(p.x + Math.sin(t * 2 + p.y * 0.1) * 1.5, 2 * HY - p.y, p.r, 0, 6.29); ctx.fill();
+      ctx.beginPath(); ctx.arc(p.x + Math.sin(t * 2 + p.y * 0.1) * 1.5, p.y, p.r, 0, 6.29); ctx.fill();
     }
     // Mond-Spiegelung
     ctx.globalAlpha = 0.25; ctx.fillStyle = '#dfe9ff';
-    ctx.beginPath(); ctx.ellipse(mx, 2 * HY - my, 8, 26, 0, 0, 6.29); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(mx, my, 8, 26, 0, 0, 6.29); ctx.fill();
     ctx.restore();
+    // Soft highlights compressed into the visible water, with wave distortion.
+    ctx.save();ctx.beginPath();ctx.rect(0,HY,W,H-HY);ctx.clip();ctx.globalCompositeOperation='lighter';
+    for(const p of particles){if(p.kind==='smoke'||p.y>HY||p.y<0)continue;const yy=HY+(HY-p.y)/HY*(H-HY)*.86;ctx.globalAlpha=.20*Math.max(0,1-p.life/p.max);ctx.strokeStyle=p.kind==='ember'?'#ffd595':p.c;ctx.lineWidth=1.3;ctx.beginPath();const xx=p.x+Math.sin(t*2+yy*.13)*4;ctx.moveTo(xx-3,yy);ctx.lineTo(xx+4,yy);ctx.stroke()}
+    ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.restore();
+    if(greeting){const age=(now-greeting.born)/1000;if(age<4.7){ctx.save();ctx.globalAlpha=Math.max(0,Math.min(1,age*2,(4.7-age)*1.4));ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold '+Math.max(17,Math.min(46,W/11))+'px Georgia,serif';ctx.shadowBlur=18;ctx.shadowColor='#e5a951';ctx.fillStyle='#fff3bd';ctx.fillText(greeting.text,greeting.x,greeting.y,W*.89);ctx.restore()}else greeting=null}
     // Wasser-Overlays: Horizontlinie + Glanzstreifen
     ctx.strokeStyle = 'rgba(160,200,255,.35)'; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(0, HY + .5); ctx.lineTo(W, HY + .5); ctx.stroke();
@@ -592,7 +583,8 @@
   loadHash();
   resize();
   renderTl();
-  raf = requestAnimationFrame(function idle(now) { draw(now); raf = requestAnimationFrame(idle); });
+  function idle(now){if(playing)return;draw(now);raf=requestAnimationFrame(idle)}
+  raf=requestAnimationFrame(idle);
 })();
 </script>
 </body>
